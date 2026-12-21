@@ -5,25 +5,25 @@
 
 Verwalteter Block aus [fits-ki/agent-infra](https://github.com/fits-ki/agent-infra) (`rollout/agents-shared.md`).
 **Nicht von Hand aendern** — Aenderungen nur in agent-infra, dann `scripts/rollout-agents.sh`.
-Standing auf srv-development: `~/shared/TICKETS-STANDING.md`.
+Details: `~/.agents/rules/tickets-defaults.md`.
 
 | | |
 | --- | --- |
 | GitHub | `fits-ki/kepler` |
 | Ticket-ID | `#<nr>` im Repo (repoübergreifend `fits-ki/kepler#<nr>`) |
-| Board | GitHub Project „Tickets“ der Org/des Kontos `fits-ki` |
+| Board | Paseo-Kanban (`paseo-workflow`, Labels `status:*` / `priority:*`) |
 
-### Tickets (GitHub Issues + GitHub Projects + Paseo)
+### Tickets (GitHub Issues + Paseo)
 
-GitHub (Issues & Org-Boards „Tickets“) ist das einzige relevante Ticketsystem für Quellcode-Änderungen (inkl. GlitchTip-Fehler). Künftig wird ausschließlich **Paseo** verwendet; **It's a Plan** (`https://tickets.feigel.org`) bleibt ausschließlich für den **Kundensupport** bestehen. Linear wird nicht verwendet.
+**GitHub Issues** ist das einzige relevante Ticketsystem für Quellcode-Änderungen (inkl. GlitchTip-Fehler); das Kanban-Board läuft direkt in **Paseo** (`paseo-workflow`). GitHub Projects („Tickets“) und Linear werden nicht verwendet; **It's a Plan** (`https://tickets.feigel.org`) bleibt ausschließlich für den **Kundensupport** bestehen.
 
-1. **GitHub Issues sind fuehrend.** Ticket = Issue im Repo `fits-ki/kepler`. Anlegen, kommentieren, schliessen mit `gh issue …`. Fehlt `gh` oder ein noetiger Token-Scope (`repo`, `project`): abbrechen und melden.
-2. **Board = GitHub Projects (v2).** Ein Projekt „Tickets“ je Org bzw. Konto (`fits-ki`). Felder **Status** (Backlog / Todo / In Progress / In Review / Done) und **Priorität** (Urgent / High / Medium / Low). Jedes neue Issue ins Projekt aufnehmen (`gh project item-add`), Status Backlog, Priorität Low. Status Todo setzt nur Tobias (Freigabe). Von Tobias gesetzte Priorität nie ueberschreiben. Status nur ueber das Projekt-Feld, nicht ueber Labels.
+1. **GitHub Issues sind fuehrend.** Ticket = Issue im Repo `fits-ki/kepler`. Anlegen, kommentieren, schliessen mit `gh issue …`. Fehlt `gh` oder der Token-Scope `repo`: abbrechen und melden.
+2. **Status & Priorität über Paseo-Kanban-Labels (keine GitHub Projects).** Labels `status:backlog`, `status:todo`, `status:in-progress`, `status:in-review`, `status:done` sowie `priority:urgent`, `priority:high`, `priority:medium`, `priority:low`. Jedes neue Issue mit `status:backlog` und `priority:low` anlegen (sofern die Labels im Repo existieren; sonst anlegen oder über Paseo setzen). `status:todo` setzt nur Tobias (Freigabe). Von Tobias gesetzte Priorität nie ueberschreiben.
 3. **Assignee** immer Tobias (GitHub-Konto `fits-ki`).
 4. **Unter-Tickets** als GitHub-Sub-Issues (`gh api -X POST repos/<owner>/<repo>/issues/<parent>/sub_issues -F sub_issue_id=<issue-id>`), nicht nur als Markdown-Liste.
 5. **Start und Branch über Paseo:** Ausführung über Paseo (Worktree und Branch `<nr>-<kurztitel>` von `develop`).
-6. **PR** gegen `develop`, PR-Body enthaelt `Closes #<nr>` (anderes Repo: `Closes <owner>/<repo>#<nr>`). Das Issue schliesst beim Merge, das Board setzt Done.
-7. **Lean:** keine Gate-/Workflow-/Triage-Labels, keine Worklogs. Kommentare nur fuer Ergebnisse, Blocker und Entscheidungen.
+6. **PR** gegen `develop`, PR-Body enthaelt `Closes #<nr>` (anderes Repo: `Closes <owner>/<repo>#<nr>`). Das Issue schliesst beim Merge.
+7. **Lean:** ausser `status:*`, `priority:*` und `factory*` keine Gate-/Workflow-/Triage-Labels, keine Worklogs. Kommentare nur fuer Ergebnisse, Blocker und Entscheidungen.
 
 ### Git
 
@@ -59,10 +59,12 @@ OpenBot-Agents lesen agent-infra nicht automatisch; dort gilt dieselbe Regel ueb
 
 ### Token sparen / Betrieb
 
-Ab 13.11.2026 (Auftrag Tobias). Details: `~/.agents/rules/token-saving.md`.
+Ab 13.11.2026, Regel 2 aktualisiert am 09.12.2026 (Entscheidung Tobias: **Option B + KI-Auto-Repair**). Details: `~/.agents/rules/token-saving.md`.
 
 1. Wiederkehrende Checks und Routinen bevorzugt als Python-Skripte ohne LLM-Tokens.
-2. Dependency- und Security-Fixes nur nach ausdruecklichem Ja von Tobias; sonst nur berichten.
+2. **Dependency- und Security-Fixes (Stand 09.12.2026):**
+   - **Dependency-Updates (seit 10.12.2026):** Renovate und Dependabot sind vollstaendig rueckgebaut; Updates laufen ueber den Paseo AI-Workflow bzw. manuelle Wartungs-PRs gegen `develop`, Security-Scans ueber Trivy. Majors, `0.x`-Minors sowie jeder Merge nach `main`, Tags/Releases und Produktions-Deploys brauchen ausdrueckliche Freigabe von Tobias.
+   - **Runner-Pflicht (0 GitHub Action Minutes):** CI-Workflows in privaten Org-Repos laufen auf den self-hosted Runnern von `vps-dev-runner` (`runs-on: [self-hosted, linux, generic]`).
 3. Nichts loeschen ohne vorherige Freigabe von Tobias.
 
 ### Domain-Docs & Repo LLM-Wiki (Karpathy + OKF v0.2)
@@ -91,7 +93,7 @@ Free-Plaene, kein Branch-Schutz/Rulesets/Required Checks. Durchsetzung nur ueber
 | `push` Tag `v*` | `main` | Release: Images, Deploy Produktion, Windows/macOS (`release-desktop`) |
 | `workflow_dispatch` | beliebig | Staging-Deploy (nur so), manuelle Laeufe |
 | `schedule` | – | keine Crons ohne schriftliche Begruendung im Workflow |
-| `issues` / `issue_comment` | – | keine Workflows (Board-Status ueber GitHub-Projects-Automation) |
+| `issues` / `issue_comment` | – | keine Workflows (Kanban-Status direkt über Labels in Paseo) |
 
 1. **Verify vor PR/Merge ist Pflicht** (Lint, Tests, Diff-Review auf srv-development). Ausnahme: Quick Fix (Tippfehler, reine Docs ohne Verhaltensänderung), im PR vermerken.
 2. **Merge nur bei gruenem Check und festem Head:** vor jedem Merge `gh pr checks <nr>`; nur wenn alle Checks `pass` (oder bewusst keiner, z. B. reine Docs). Merge mit `gh pr merge --match-head-commit <head-sha>`. Kein Direkt-Push auf `develop`/`main`.
@@ -104,6 +106,6 @@ Autonome 3-Stufen-Pipeline (Triage → TDD-Build → unabhängige Abnahme/PR) au
 
 1. **Auslöser:** GitHub-Issue mit Label `factory` (Autor in `allowedUsers`, Standard `fits-ki`). Vorbereitung über Skills `grill-with-docs` → `to-spec` (`.wiki/specs/<name>.md`) → `to-factory`.
 2. **Repo-Voraussetzung:** `.factory/setup.json` definiert `install`, `lint`, `typecheck`, `test`, `build`.
-3. **Abgrenzung:** Factory-Statuslabels (`factory:in-progress`, `factory:needs-info`, `factory:review`, `factory:failed`) gelten **nur** für Factory-Issues (reguläre Kepler-Issues nutzen weiterhin keine Gate-Labels). Factory mergt nie selbst.
+3. **Abgrenzung & Ablauf:** Factory-Statuslabels (`factory:in-progress`, `factory:needs-info`, `factory:review`, `factory:failed`) gelten **nur** für Factory-Issues. Stage-Agents mergen nie selbst; der Factory-Runner (`fits-ki/software-factory`) auto-mergt abgenommene, grüne PRs nach `develop` (nie nach `main`) und steuert sequenzielle Slices über `Depends on #<nr>` im Issue-Body.
 <!-- agent-infra:shared:end -->
 
